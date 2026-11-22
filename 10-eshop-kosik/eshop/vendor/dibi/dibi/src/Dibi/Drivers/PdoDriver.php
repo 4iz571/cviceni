@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
@@ -10,7 +10,7 @@ namespace Dibi\Drivers;
 use Dibi;
 use Dibi\Helpers;
 use PDO;
-use function sprintf;
+use function extension_loaded, sprintf;
 
 
 /**
@@ -236,11 +236,9 @@ class PdoDriver implements Dibi\Driver
 
 	public function escapeBool(bool $value): string
 	{
-		if ($this->driverName === 'pgsql') {
-			return $value ? 'TRUE' : 'FALSE';
-		} else {
-			return $value ? '1' : '0';
-		}
+		return $this->driverName === 'pgsql'
+			? ($value ? 'TRUE' : 'FALSE')
+			: ($value ? '1' : '0');
 	}
 
 

@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
@@ -10,6 +10,7 @@ namespace Dibi\Drivers;
 use Dibi;
 use Dibi\Helpers;
 use SQLite3;
+use function extension_loaded;
 
 
 /**
@@ -76,7 +77,7 @@ class SqliteDriver implements Dibi\Driver
 	 */
 	public function query(string $sql): ?Dibi\ResultDriver
 	{
-		$res = @$this->connection->query($sql); // intentionally @
+		$res = @$this->connection->query($sql); // @ is escalated to exception
 		if ($code = $this->connection->lastErrorCode()) {
 			throw static::createException($this->connection->lastErrorMsg(), $code, $sql);
 

@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a
+class ComposerStaticInitfc6bfc876deafdb89bfe5ed71b0a4ec5
 {
     public static $files = array (
         'd507e002f7fce7f0c6dbf1f22edcb902' => __DIR__ . '/..' . '/tracy/tracy/src/Tracy/functions.php',
@@ -26,6 +26,7 @@ class ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a
         ),
         'N' =>
         array (
+            'Nextras\\FormsRendering\\' => 23,
             'Nette\\' => 6,
         ),
         'L' =>
@@ -72,16 +73,20 @@ class ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a
         array (
             0 => __DIR__ . '/..' . '/paragonie/constant_time_encoding/src',
         ),
+        'Nextras\\FormsRendering\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/nextras/forms-rendering/src',
+        ),
         'Nette\\' =>
         array (
             0 => __DIR__ . '/..' . '/nette/security/src',
             1 => __DIR__ . '/..' . '/nette/mail/src',
-            2 => __DIR__ . '/..' . '/nette/forms/src',
-            3 => __DIR__ . '/..' . '/nette/caching/src',
-            4 => __DIR__ . '/..' . '/nette/bootstrap/src',
-            5 => __DIR__ . '/..' . '/nette/assets/src',
-            6 => __DIR__ . '/..' . '/nette/application/src',
-            7 => __DIR__ . '/..' . '/nette/routing/src',
+            2 => __DIR__ . '/..' . '/nette/caching/src',
+            3 => __DIR__ . '/..' . '/nette/bootstrap/src',
+            4 => __DIR__ . '/..' . '/nette/assets/src',
+            5 => __DIR__ . '/..' . '/nette/application/src',
+            6 => __DIR__ . '/..' . '/nette/routing/src',
+            7 => __DIR__ . '/..' . '/nette/forms/src',
             8 => __DIR__ . '/..' . '/nette/di/src',
             9 => __DIR__ . '/..' . '/nette/schema/src',
             10 => __DIR__ . '/..' . '/nette/robot-loader/src',
@@ -222,6 +227,7 @@ class ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a
         'Latte\\Compiler\\Nodes\\Html\\TagNode' => __DIR__ . '/..' . '/latte/latte/src/Latte/Compiler/Nodes/Html/TagNode.php',
         'Latte\\Compiler\\Nodes\\NopNode' => __DIR__ . '/..' . '/latte/latte/src/Latte/Compiler/Nodes/NopNode.php',
         'Latte\\Compiler\\Nodes\\Php\\ArgumentNode' => __DIR__ . '/..' . '/latte/latte/src/Latte/Compiler/Nodes/Php/ArgumentNode.php',
+        'Latte\\Compiler\\Nodes\\Php\\ArgumentPlaceholderNode' => __DIR__ . '/..' . '/latte/latte/src/Latte/Compiler/Nodes/Php/ArgumentPlaceholderNode.php',
         'Latte\\Compiler\\Nodes\\Php\\ArrayItemNode' => __DIR__ . '/..' . '/latte/latte/src/Latte/Compiler/Nodes/Php/ArrayItemNode.php',
         'Latte\\Compiler\\Nodes\\Php\\ClosureUseNode' => __DIR__ . '/..' . '/latte/latte/src/Latte/Compiler/Nodes/Php/ClosureUseNode.php',
         'Latte\\Compiler\\Nodes\\Php\\ComplexTypeNode' => __DIR__ . '/..' . '/latte/latte/src/Latte/Compiler/Nodes/Php/ComplexTypeNode.php',
@@ -779,6 +785,7 @@ class ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a
         'Nette\\Security\\Role' => __DIR__ . '/..' . '/nette/security/src/Security/Role.php',
         'Nette\\Security\\SimpleAuthenticator' => __DIR__ . '/..' . '/nette/security/src/Security/SimpleAuthenticator.php',
         'Nette\\Security\\SimpleIdentity' => __DIR__ . '/..' . '/nette/security/src/Security/SimpleIdentity.php',
+        'Nette\\Security\\TokenIdentity' => __DIR__ . '/..' . '/nette/security/src/Security/TokenIdentity.php',
         'Nette\\Security\\User' => __DIR__ . '/..' . '/nette/security/src/Security/User.php',
         'Nette\\Security\\UserStorage' => __DIR__ . '/..' . '/nette/security/src/Security/UserStorage.php',
         'Nette\\ShouldNotHappenException' => __DIR__ . '/..' . '/nette/utils/src/exceptions.php',
@@ -851,10 +858,10 @@ class ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInitd34a72e2838e333ffc77d4c7cd6d147a::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitfc6bfc876deafdb89bfe5ed71b0a4ec5::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitfc6bfc876deafdb89bfe5ed71b0a4ec5::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInitfc6bfc876deafdb89bfe5ed71b0a4ec5::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInitfc6bfc876deafdb89bfe5ed71b0a4ec5::$classMap;
 
         }, null, ClassLoader::class);
     }

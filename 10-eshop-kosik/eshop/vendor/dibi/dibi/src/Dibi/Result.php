@@ -1,13 +1,13 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
 namespace Dibi;
 
-use function array_keys, array_pop, count, explode, is_float, is_string, json_decode, ltrim, preg_match, preg_split, property_exists, reset, rtrim, str_contains, str_replace, str_starts_with, strpos;
+use function count, is_float, is_string;
 use const PREG_SPLIT_DELIM_CAPTURE, PREG_SPLIT_NO_EMPTY;
 
 
@@ -164,7 +164,7 @@ class Result implements IDataSource
 	 */
 	final public function fetch(): mixed
 	{
-		$row = $this->getResultDriver()->fetch(true);
+		$row = $this->getResultDriver()->fetch(assoc: true);
 		if ($row === null) {
 			return null;
 		}
@@ -187,7 +187,7 @@ class Result implements IDataSource
 	 */
 	final public function fetchSingle(): mixed
 	{
-		$row = $this->getResultDriver()->fetch(true);
+		$row = $this->getResultDriver()->fetch(assoc: true);
 		if ($row === null) {
 			return null;
 		}
@@ -527,11 +527,9 @@ class Result implements IDataSource
 					: $value;
 
 			} elseif ($type === Type::JSON) {
-				if ($format === 'string') { // back compatibility with 'native'
-					$row[$key] = $value;
-				} else {
-					$row[$key] = json_decode($value, $format === 'array');
-				}
+				$row[$key] = $format === 'string' // back compatibility with 'native'
+					? $value
+					: json_decode($value, $format === 'array');
 			} else {
 				throw new \RuntimeException('Unexpected type ' . $type);
 			}

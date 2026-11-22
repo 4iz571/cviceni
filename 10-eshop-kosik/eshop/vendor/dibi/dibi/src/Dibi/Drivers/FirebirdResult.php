@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
@@ -40,11 +40,11 @@ class FirebirdResult implements Dibi\ResultDriver
 	public function fetch(bool $assoc): ?array
 	{
 		$result = $assoc
-			? @ibase_fetch_assoc($this->resultSet, IBASE_TEXT)
-			: @ibase_fetch_row($this->resultSet, IBASE_TEXT); // intentionally @
+			? @ibase_fetch_assoc($this->resultSet, IBASE_TEXT) // @ is escalated to exception
+			: @ibase_fetch_row($this->resultSet, IBASE_TEXT); // @ is escalated to exception
 
 		if (ibase_errcode()) {
-			if ((int) ibase_errcode() === FirebirdDriver::ERROR_EXCEPTION_THROWN) {
+			if ((int) ibase_errcode() === FirebirdDriver::ErrorExceptionThrown) {
 				preg_match('/exception (\d+) (\w+) (.*)/is', ibase_errmsg(), $match);
 				throw new Dibi\ProcedureException($match[3], (int) $match[1], $match[2]);
 

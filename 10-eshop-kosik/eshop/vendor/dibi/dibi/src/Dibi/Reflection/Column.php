@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
@@ -28,7 +28,7 @@ class Column
 	public function __construct(
 		private readonly ?Dibi\Reflector $reflector,
 		/** @var  array{name: string, nativetype: string, table?: ?string, fullname?: ?string, size?: int|null, nullable?: bool, default?: mixed, autoincrement?: bool, vendor?: array<string, mixed>} */
-		private array $info,
+		private readonly array $info,
 	) {
 	}
 

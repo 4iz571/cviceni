@@ -1,14 +1,13 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
 namespace Dibi;
 
-use function count, dirname, microtime, preg_match, str_starts_with, strtoupper, trim;
-use const DIRECTORY_SEPARATOR;
+use function count;
 
 
 /**
@@ -30,7 +29,6 @@ class Event
 		TRANSACTION = 448, // BEGIN | COMMIT | ROLLBACK
 		ALL = 1023;
 
-	public readonly Connection $connection;
 	public int $type;
 	public readonly string $sql;
 	public Result|DriverException|null $result = null;
@@ -41,9 +39,11 @@ class Event
 	public ?array $source = null;
 
 
-	public function __construct(Connection $connection, int $type, ?string $sql = null)
-	{
-		$this->connection = $connection;
+	public function __construct(
+		public readonly Connection $connection,
+		int $type,
+		?string $sql = null,
+	) {
 		$this->type = $type;
 		$this->sql = trim((string) $sql);
 		$this->time = -microtime(as_float: true);

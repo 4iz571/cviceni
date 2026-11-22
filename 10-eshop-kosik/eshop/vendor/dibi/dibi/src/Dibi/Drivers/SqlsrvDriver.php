@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
@@ -9,7 +9,7 @@ namespace Dibi\Drivers;
 
 use Dibi;
 use Dibi\Helpers;
-use function is_resource, sprintf;
+use function extension_loaded, is_resource, sprintf;
 
 
 /**

@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
@@ -10,7 +10,7 @@ namespace Dibi\Drivers;
 use Dibi;
 use Dibi\Helpers;
 use PgSql;
-use function in_array, is_array, strlen;
+use function extension_loaded, is_array, strlen;
 
 
 /**
@@ -55,7 +55,9 @@ class PostgreDriver implements Dibi\Driver
 				$string = '';
 				Helpers::alias($config, 'user', 'username');
 				Helpers::alias($config, 'dbname', 'database');
-				foreach (['host', 'hostaddr', 'port', 'dbname', 'user', 'password', 'connect_timeout', 'options', 'sslmode', 'service'] as $key) {
+				foreach ([
+					'host', 'hostaddr', 'port', 'dbname', 'user', 'password', 'connect_timeout', 'options', 'sslmode', 'service',
+				] as $key) {
 					if (isset($config[$key])) {
 						$string .= $key . '=' . $config[$key] . ' ';
 					}
@@ -117,7 +119,7 @@ class PostgreDriver implements Dibi\Driver
 	public function query(string $sql): ?Dibi\ResultDriver
 	{
 		$this->affectedRows = null;
-		$res = @pg_query($this->connection, $sql); // intentionally @
+		$res = @pg_query($this->connection, $sql); // @ is escalated to exception
 		if (!$res instanceof PgSql\Result) {
 			throw static::createException(pg_last_error($this->connection), sql: $sql);
 		}
@@ -182,7 +184,7 @@ class PostgreDriver implements Dibi\Driver
 			return null;
 		}
 
-		$row = $res->fetch(false);
+		$row = $res->fetch(assoc: false);
 		return is_array($row) ? (int) $row[0] : null;
 	}
 
@@ -222,7 +224,7 @@ class PostgreDriver implements Dibi\Driver
 	 */
 	public function inTransaction(): bool
 	{
-		return !in_array(pg_transaction_status($this->connection), [PGSQL_TRANSACTION_UNKNOWN, PGSQL_TRANSACTION_IDLE], strict: true);
+		return !in_array(pg_transaction_status($this->connection), [PGSQL_TRANSACTION_UNKNOWN, PGSQL_TRANSACTION_IDLE], true);
 	}
 
 

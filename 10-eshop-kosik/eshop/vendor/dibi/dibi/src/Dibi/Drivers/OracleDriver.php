@@ -1,14 +1,14 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
 namespace Dibi\Drivers;
 
 use Dibi;
-use function in_array, is_resource;
+use function extension_loaded, in_array, is_resource;
 
 
 /**
@@ -50,8 +50,8 @@ class OracleDriver implements Dibi\Driver
 			$this->connection = $config['resource'];
 		} else {
 			$conn = empty($config['persistent'])
-				? @oci_new_connect($config['username'], $config['password'], $config['database'], $config['charset']) // intentionally @
-				: @oci_pconnect($config['username'], $config['password'], $config['database'], $config['charset']); // intentionally @
+				? @oci_new_connect($config['username'], $config['password'], $config['database'], $config['charset']) // @ is escalated to exception
+				: @oci_pconnect($config['username'], $config['password'], $config['database'], $config['charset']); // @ is escalated to exception
 
 			if (!$conn) {
 				$err = oci_error() ?: ['message' => 'Unknown error', 'code' => 0];
@@ -85,7 +85,7 @@ class OracleDriver implements Dibi\Driver
 		$this->affectedRows = null;
 		$res = oci_parse($this->connection, $sql);
 		if ($res) {
-			@oci_execute($res, $this->autocommit ? OCI_COMMIT_ON_SUCCESS : OCI_DEFAULT);
+			@oci_execute($res, $this->autocommit ? OCI_COMMIT_ON_SUCCESS : OCI_DEFAULT); // @ is escalated to exception
 			$err = oci_error($res);
 			if ($err) {
 				throw static::createException($err['message'], $err['code'], $sql);
@@ -107,13 +107,13 @@ class OracleDriver implements Dibi\Driver
 
 	public static function createException(string $message, int|string $code, string $sql): Dibi\DriverException
 	{
-		if (in_array($code, [1, 2299, 38911], strict: true)) {
+		if (in_array($code, [1, 2299, 38911], true)) {
 			return new Dibi\UniqueConstraintViolationException($message, $code, $sql);
 
-		} elseif (in_array($code, [1400], strict: true)) {
+		} elseif (in_array($code, [1400], true)) {
 			return new Dibi\NotNullConstraintViolationException($message, $code, $sql);
 
-		} elseif (in_array($code, [2266, 2291, 2292], strict: true)) {
+		} elseif (in_array($code, [2266, 2291, 2292], true)) {
 			return new Dibi\ForeignKeyConstraintViolationException($message, $code, $sql);
 
 		} else {
@@ -136,7 +136,8 @@ class OracleDriver implements Dibi\Driver
 	 */
 	public function getInsertId(?string $sequence): ?int
 	{
-		$row = ($this->query("SELECT $sequence.CURRVAL AS ID FROM DUAL") ?? throw new \LogicException('Unexpected null result.'))->fetch(true);
+		$res = $this->query("SELECT $sequence.CURRVAL AS ID FROM DUAL") ?? throw new \LogicException('Unexpected null result.');
+		$row = $res->fetch(assoc: true);
 		return isset($row['ID']) ? Dibi\Helpers::intVal($row['ID']) : null;
 	}
 

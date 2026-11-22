@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 /**
- * This file is part of the Dibi, smart database abstraction layer (https://dibi.nette.org)
+ * This file is part of the Dibi, smart database abstraction layer (https://dibi.deegee.dev)
  * Copyright (c) 2005 David Grudl (https://davidgrudl.com)
  */
 
@@ -9,7 +9,7 @@ namespace Dibi\Drivers;
 
 use Dibi;
 use Dibi\Helpers;
-use function is_resource;
+use function extension_loaded, ini_get, is_resource;
 
 
 /**
@@ -20,7 +20,7 @@ use function is_resource;
  *   - username (or user)
  *   - password (or pass)
  *   - charset => character encoding to set
- *   - buffers (int) => buffers is the number of database buffers to allocate for the server-side cache. If 0 or omitted, server chooses its own default.
+ *   - buffers (int) => number of database buffers for the server-side cache; if 0 or omitted, server chooses its own default
  *   - resource (resource) => existing connection resource
  */
 class FirebirdDriver implements Dibi\Driver
@@ -64,8 +64,8 @@ class FirebirdDriver implements Dibi\Driver
 			];
 
 			$this->connection = empty($config['persistent'])
-				? @ibase_connect($config['database'], $config['username'], $config['password'], $config['charset'], $config['buffers']) // intentionally @
-				: @ibase_pconnect($config['database'], $config['username'], $config['password'], $config['charset'], $config['buffers']); // intentionally @
+				? @ibase_connect($config['database'], $config['username'], $config['password'], $config['charset'], $config['buffers']) // @ is escalated to exception
+				: @ibase_pconnect($config['database'], $config['username'], $config['password'], $config['charset'], $config['buffers']); // @ is escalated to exception
 
 			if (!is_resource($this->connection)) {
 				throw new Dibi\DriverException(ibase_errmsg(), ibase_errcode());
@@ -94,7 +94,7 @@ class FirebirdDriver implements Dibi\Driver
 			: $this->connection;
 		$res = ibase_query($resource, $sql);
 		if (!is_resource($res)) {
-			if ((int) ibase_errcode() === self::ERROR_EXCEPTION_THROWN) {
+			if ((int) ibase_errcode() === self::ErrorExceptionThrown) {
 				preg_match('/exception (\d+) (\w+) (.*)/i', ibase_errmsg(), $match);
 				throw new Dibi\ProcedureException($match[3], (int) $match[1], $match[2], $sql);
 

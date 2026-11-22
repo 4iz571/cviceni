@@ -5,7 +5,7 @@
 
 <?php
 
-if (@!include __DIR__ . '/../vendor/autoload.php') {
+if (@!include __DIR__ . '/../vendor/autoload.php') { // @ dependencies may not be installed
 	die('Install packages using `composer install`');
 }
 
@@ -27,6 +27,7 @@ $dibi->test('SELECT * FROM [:blog:items]');
 $dibi->getSubstitutes()->{''} = 'my_';
 
 $dibi->test("UPDATE ::table SET [text]='Hello World'");
+
 // -> UPDATE my_table SET [text]='Hello World'
 
 
