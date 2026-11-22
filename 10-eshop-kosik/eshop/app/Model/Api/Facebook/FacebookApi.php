@@ -2,6 +2,7 @@
   
 namespace App\Model\Api\Facebook;
 
+use Facebook\Exceptions\FacebookSDKException;
 use Facebook\Facebook;
 use Facebook\GraphNodes\GraphUser;
 
@@ -12,18 +13,26 @@ use Facebook\GraphNodes\GraphUser;
 class FacebookApi{
   private string $appId;
   private string $appSecret;
-  private \Facebook\Facebook $facebook;
-
+  private Facebook $facebook;
 
   public function __construct(string $appId, string $appSecret){
-    $this->appId=$appId;
-    $this->appSecret=$appSecret;
+    $this->appId=$appId=='TODO' ? '' : $appId;
+    $this->appSecret=$appSecret=='TODO' ? '' : $appSecret;
+  }
+
+  public function isConfigured():bool {
+    try {
+      $this->getFacebook();
+      return true;
+    }catch(FacebookSDKException $e){
+      return false;
+    }
   }
 
   /**
    * Metoda vracející instanci Facebook SDK
    * @return Facebook
-   * @throws \Facebook\Exceptions\FacebookSDKException
+   * @throws FacebookSDKException
    */
   public function getFacebook():Facebook{
     if (empty($this->facebook)){
@@ -39,7 +48,7 @@ class FacebookApi{
    * Metoda pro získání adresy pro přihlášení na Facebook - vrátí nás na redirectUrl
    * @param string $redirectUrl
    * @return string
-   * @throws \Facebook\Exceptions\FacebookSDKException
+   * @throws FacebookSDKException
    */
   public function getLoginUrl(string $redirectUrl):string {
     //inicializujeme helper pro vytvoření odkazu
@@ -51,7 +60,7 @@ class FacebookApi{
   /**
    * Metoda pro získání aktuálního uživatele z Facebooku
    * @return FacebookUser
-   * @throws \Facebook\Exceptions\FacebookSDKException
+   * @throws FacebookSDKException
    * @throws \Exception
    */
   public function getFacebookUser():FacebookUser {
