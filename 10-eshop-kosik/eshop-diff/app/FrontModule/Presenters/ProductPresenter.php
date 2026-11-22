@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpUnused */
 
 namespace App\FrontModule\Presenters;
 
@@ -26,7 +26,7 @@ class ProductPresenter extends BasePresenter{
   public function renderShow(string $url):void {
     try{
       $product = $this->productsFacade->getProductByUrl($url);
-    }catch (\Exception $e){
+    }catch (\Exception){
       throw new BadRequestException('Produkt nebyl nalezen.');
     }
 

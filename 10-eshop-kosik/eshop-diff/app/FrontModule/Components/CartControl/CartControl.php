@@ -19,9 +19,8 @@ class CartControl extends Control{
 
   /**
    * Akce renderující šablonu s odkazem pro zobrazení košíku
-   * @param array $params = []
    */
-  public function render($params=[]):void {
+  public function render():void {
     $template=$this->prepareTemplate('default');
     $template->render();
   }
@@ -48,7 +47,7 @@ class CartControl extends Control{
    * @return Template
    */
   private function prepareTemplate(string $templateName=''):Template{
-    $template=$this->template;
+    $template=$this->getTemplate();
     if (!empty($templateName)){
       $template->setFile(__DIR__.'/templates/'.$templateName.'.latte');
     }
