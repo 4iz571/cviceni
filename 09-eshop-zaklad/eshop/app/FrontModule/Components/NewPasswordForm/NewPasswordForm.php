@@ -56,7 +56,7 @@ class NewPasswordForm extends Form{
       ->setRequired('Zadejte požadované heslo')
       ->addRule(Form::MinLength,'Heslo musí obsahovat minimálně 5 znaků.',5);
     $this->addPassword('password2','Heslo znovu:')
-      ->addRule(Form::Equal,'Hesla se neshodují',$password);
+      ->addRule(Form::Equal, 'Hesla se neshodují', $password);
 
     $this->addSubmit('ok','uložit nové heslo')
       ->onClick[]=function(SubmitButton $button){
@@ -65,7 +65,7 @@ class NewPasswordForm extends Form{
 
         try{
           $user = $this->usersFacade->getUser($values['userId']);
-        }catch (\Exception $e){
+        }catch (\Exception){
           $this->onFailed('Zvolený uživatelský účet nebyl nalezen.');
           return;
         }

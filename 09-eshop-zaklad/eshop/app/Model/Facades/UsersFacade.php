@@ -14,6 +14,7 @@ use App\Model\Repositories\PermissionRepository;
 use App\Model\Repositories\ResourceRepository;
 use App\Model\Repositories\RoleRepository;
 use App\Model\Repositories\UserRepository;
+use LeanMapper\Exception\InvalidArgumentException;
 use LeanMapper\Exception\InvalidStateException;
 use Nette\Security\SimpleIdentity;
 use Nette\Utils\Random;
@@ -72,19 +73,19 @@ class UsersFacade{
    * Metoda pro nalezení či zaregistrování uživatele podle facebookId, která vrací SimpleIdentity použitelnou pro přihlášení uživatele
    * @param FacebookUser $facebookUser
    * @return SimpleIdentity
-   * @throws \LeanMapper\Exception\InvalidArgumentException
+   * @throws InvalidArgumentException
    */
   public function getFacebookUserIdentity(FacebookUser $facebookUser):SimpleIdentity {
     try{
       $user = $this->userRepository->findBy(['facebook_id'=>$facebookUser->facebookUserId]);
-    }catch (\Exception $e){
+    }catch (\Exception){
       //uživatele se nepovedlo najít podle facebookId
       try{
         $user = $this->getUserByEmail($facebookUser->email);
         //uložíme k uživateli facebookId a uložíme ho
         $user->facebookId=$facebookUser->facebookUserId;
         $this->saveUser($user);
-      }catch (\Exception $e){
+      }catch (\Exception){
         //uživatel neexistuje
         $user = new User();
         $user->name=$facebookUser->name;
@@ -121,12 +122,12 @@ class UsersFacade{
    * Metoda pro vygenerování a uložení nového záznamu pro obnovu hesla
    * @param User $user
    * @return ForgottenPassword
-   * @throws \LeanMapper\Exception\InvalidArgumentException
+   * @throws InvalidArgumentException
    */
   public function saveNewForgottenPasswordCode(User $user):ForgottenPassword {
     $forgottenPassword=new ForgottenPassword();
     $forgottenPassword->user=$user;
-    $forgottenPassword->code=Random::generate(10);
+    $forgottenPassword->code=Random::generate();
     $this->forgottenPasswordRepository->persist($forgottenPassword);
     return $forgottenPassword;
   }
@@ -160,7 +161,7 @@ class UsersFacade{
         $user=$user->userId;
       }
       $this->forgottenPasswordRepository->deleteForgottenPasswordsByUserId($user);
-    }catch (InvalidStateException $e){
+    }catch (InvalidStateException){
       //ignore error
     }
   }

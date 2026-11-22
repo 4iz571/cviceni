@@ -2,6 +2,7 @@
 
 namespace App\FrontModule\Components\UserLoginControl;
 
+use Nette\Application\AbortException;
 use Nette\Application\UI\Control;
 use Nette\Application\UI\Template;
 use Nette\Security\User;
@@ -26,7 +27,7 @@ class UserLoginControl extends Control{
 
   /**
    * Signál pro přihlášení uživatele s uložením requestu
-   * @throws \Nette\Application\AbortException
+   * @throws AbortException
    */
   public function handleLogin():never {
     if ($this->user->isLoggedIn()){
@@ -37,13 +38,13 @@ class UserLoginControl extends Control{
   }
 
   /**
-   * @throws \Nette\Application\AbortException
+   * @throws AbortException
    */
   public function handleLogout():never {
     if (!$this->user->isLoggedIn()){
-      $this->presenter->redirect('this');
+      $this->getPresenter()->redirect('this');
     }else{
-      $this->presenter->redirect(':Front:User:logout');
+      $this->getPresenter()->redirect(':Front:User:logout');
     }
   }
 
@@ -61,7 +62,7 @@ class UserLoginControl extends Control{
    * @return Template
    */
   private function prepareTemplate(string $templateName=''):Template {
-    $template=$this->template;
+    $template=$this->getTemplate();
     if (!empty($templateName)){
       $template->setFile(__DIR__.'/templates/'.$templateName.'.latte');
     }

@@ -1,8 +1,8 @@
-<?php
+<?php /** @noinspection ALL */
 
 declare(strict_types=1);
 
-namespace App\Presenters;
+namespace App\FrontModule\Presenters;
 
 use Nette;
 use Nette\Application\Responses;

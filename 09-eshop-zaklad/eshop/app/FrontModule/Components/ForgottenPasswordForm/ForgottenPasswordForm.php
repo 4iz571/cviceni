@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpUnused */
 
 namespace App\FrontModule\Components\ForgottenPasswordForm;
 
@@ -68,7 +68,7 @@ class ForgottenPasswordForm extends Form{
         //najdeme daného uživatele
         try{
           $user = $this->usersFacade->getUserByEmail($userEmail);
-        }catch (\Exception $e){
+        }catch (\Exception){
           //uživatel nebyl nalezen - zvažte, zda o tom informovat uživatele, či nikoliv
           $this->onFinished('Pokud uživatelský účet s daným e-mailem existuje, poslali jsme vám odkaz na změnu hesla.');
           return;

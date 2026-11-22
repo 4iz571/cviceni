@@ -57,7 +57,7 @@ class CategoryEditForm extends Form{
         if (!empty($values['categoryId'])){
           try{
             $category=$this->categoriesFacade->getCategory($values['categoryId']);
-          }catch (\Exception $e){
+          }catch (\Exception){
             $this->onFailed('Požadovaná kategorie nebyla nalezena.');
             return;
           }
@@ -66,7 +66,8 @@ class CategoryEditForm extends Form{
         }
         $category->assign($values,['title','description']);
         $this->categoriesFacade->saveCategory($category);
-        $this->setValues(['categoryId'=>$category->categoryId]);
+      /** @noinspection PhpInternalEntityUsedInspection */
+      $this->setValues(['categoryId'=>$category->categoryId]);
         $this->onFinished('Kategorie byla uložena.');
       };
     $this->addSubmit('storno','zrušit')

@@ -2,7 +2,6 @@
 
 namespace App\FrontModule\Components\UserRegistrationForm;
 
-use App\Model\Entities\Category;
 use App\Model\Entities\User;
 use App\Model\Facades\UsersFacade;
 use Nette;
@@ -56,7 +55,7 @@ class UserRegistrationForm extends Form{
       ->addRule(function(Nette\Forms\Controls\TextInput $input){
         try{
           $this->usersFacade->getUserByEmail($input->value);
-        }catch (\Exception $e){
+        }catch (\Exception){
           //pokud nebyl uživatel nalezen (tj. je vyhozena výjimka), je to z hlediska registrace v pořádku
           return true;
         }
