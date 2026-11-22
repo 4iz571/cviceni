@@ -25,7 +25,7 @@ class ProductCartForm extends Form{
    * @param Nette\ComponentModel\IContainer|null $parent
    * @param string|null $name
    */
-  public function __construct(Nette\ComponentModel\IContainer $parent = null, string $name = null){
+  public function __construct(?Nette\ComponentModel\IContainer $parent = null, ?string $name = null){
     parent::__construct($parent, $name);
     $this->setRenderer(new Bs4FormRenderer(FormLayout::VERTICAL));
     $this->createSubcomponents();
@@ -42,7 +42,7 @@ class ProductCartForm extends Form{
   private function createSubcomponents(){
     $this->addHidden('productId');
     $this->addInteger('count','Počet kusů')
-      ->addRule(Form::RANGE,'Chybný počet kusů.',[1,100]);
+      ->addRule(Form::Range,'Chybný počet kusů.',[1,100]);
 
     $this->addSubmit('ok','přidat do košíku');
   }
