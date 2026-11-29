@@ -4,6 +4,7 @@ namespace App\FrontModule\Presenters;
 
 use App\FrontModule\Components\ProductCartForm\ProductCartFormFactory;
 use App\Model\Facades\ProductsFacade;
+use Nette\Application\Attributes\Persistent;
 use Nette\Application\BadRequestException;
 
 /**
@@ -15,7 +16,7 @@ class ProductPresenter extends BasePresenter{
   private ProductsFacade $productsFacade;
   private ProductCartFormFactory $productCartFormFactory;
 
-  /** @persistent */
+  #[Persistent]
   public string $category;
 
   /**
