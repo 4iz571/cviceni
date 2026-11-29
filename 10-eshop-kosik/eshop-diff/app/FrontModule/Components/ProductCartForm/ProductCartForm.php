@@ -34,12 +34,13 @@ class ProductCartForm extends Form{
   /**
    * Metoda pro předání komponenty košíku jako závislosti
    * @param CartControl $cartControl
+   * @noinspection PhpUnused
    */
   public function setCartControl(CartControl $cartControl):void {
     $this->cartControl=$cartControl;
   }
 
-  private function createSubcomponents(){
+  private function createSubcomponents():void{
     $this->addHidden('productId');
     $this->addInteger('count','Počet kusů')
       ->addRule(Form::Range,'Chybný počet kusů.',[1,100]);
