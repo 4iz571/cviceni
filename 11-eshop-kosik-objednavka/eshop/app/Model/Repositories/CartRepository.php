@@ -2,9 +2,14 @@
 
 namespace App\Model\Repositories;
 
+use App\Model\Entities\Cart;
+
 /**
  * Class CartRepository
  * @package App\Model\Repositories
+ * @method Cart|null find(int $id)
+ * @method Cart|null findBy(array $conditions=null, int $offset=null, int $limit=null)
+ * @method Cart[] findAllBy(array $conditions=null, int $offset=null, int $limit=null)
  */
 class CartRepository extends BaseRepository{
 

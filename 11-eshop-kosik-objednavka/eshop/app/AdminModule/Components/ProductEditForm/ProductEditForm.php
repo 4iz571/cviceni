@@ -41,7 +41,7 @@ class ProductEditForm extends Form{
    * @param Nette\ComponentModel\IContainer|null $parent
    * @param string|null $name
    */
-  public function __construct(CategoriesFacade $categoriesFacade, ProductsFacade $productsFacade, Nette\ComponentModel\IContainer $parent = null, string $name = null){
+  public function __construct(CategoriesFacade $categoriesFacade, ProductsFacade $productsFacade, ?Nette\ComponentModel\IContainer $parent = null, ?string $name = null){
     parent::__construct($parent, $name);
     $this->setRenderer(new Bs4FormRenderer(FormLayout::VERTICAL));
     $this->categoriesFacade=$categoriesFacade;
@@ -64,7 +64,7 @@ class ProductEditForm extends Form{
         try{
           $existingProduct = $this->productsFacade->getProductByUrl($input->value);
           return $existingProduct->productId==$productId->value;
-        }catch (\Exception $e){
+        }catch (\Exception){
           return true;
         }
       },'Zvolená URL je již obsazena jiným produktem');
@@ -85,7 +85,7 @@ class ProductEditForm extends Form{
 
     $this->addText('price', 'Cena')
       ->setHtmlType('number')
-      ->addRule(Form::NUMERIC,'Musíte zadat číslo.')
+      ->addRule(Form::Numeric,'Musíte zadat číslo.')
       ->setRequired('Musíte zadat cenu produktu');//tady by mohly být další kontroly pro min, max atp.
 
     $this->addCheckbox('available', 'Nabízeno ke koupi')
@@ -95,18 +95,18 @@ class ProductEditForm extends Form{
     $photoUpload=$this->addUpload('photo','Fotka produktu');
     //pokud není zadané ID produktu, je nahrání fotky povinné
     $photoUpload //vyžadování nahrání souboru, pokud není známé productId
-      ->addConditionOn($productId, Form::EQUAL, '')
+      ->addConditionOn($productId, Form::Equal, '')
         ->setRequired('Pro uložení nového produktu je nutné nahrát jeho fotku.');
 
     $photoUpload //limit pro velikost nahrávaného souboru
-      ->addRule(Form::MAX_FILE_SIZE, 'Nahraný soubor je příliš velký', 1000000);
+      ->addRule(Form::MaxFileSize, 'Nahraný soubor je příliš velký', 1000000);
 
     $photoUpload //kontrola typu nahraného souboru, pokud je nahraný
-      ->addCondition(Form::FILLED)
+      ->addCondition(Form::Filled)
         ->addRule(function(Nette\Forms\Controls\UploadControl $photoUpload){
           $uploadedFile = $photoUpload->value;
           if ($uploadedFile instanceof Nette\Http\FileUpload){
-            $extension=strtolower($uploadedFile->getImageFileExtension());
+            $extension=strtolower($uploadedFile->getSuggestedExtension());
             return in_array($extension,['jpg','jpeg','png']);
           }
           return false;
@@ -119,7 +119,7 @@ class ProductEditForm extends Form{
         if (!empty($values['productId'])){
           try{
             $product=$this->productsFacade->getProduct($values['productId']);
-          }catch (\Exception $e){
+          }catch (\Exception){
             $this->onFailed('Požadovaný produkt nebyl nalezen.');
             return;
           }
@@ -129,13 +129,14 @@ class ProductEditForm extends Form{
         $product->assign($values,['title','url','description','available']);
         $product->price=floatval($values['price']);
         $this->productsFacade->saveProduct($product);
-        $this->setValues(['productId'=>$product->productId]);
+      /** @noinspection PhpInternalEntityUsedInspection */
+      $this->setValues(['productId'=>$product->productId]);
 
         //uložení fotky
         if (($values['photo'] instanceof Nette\Http\FileUpload) && ($values['photo']->isOk())){
           try{
             $this->productsFacade->saveProductPhoto($values['photo'], $product);
-          }catch (\Exception $e){
+          }catch (\Exception){
             $this->onFailed('Produkt byl uložen, ale nepodařilo se uložit jeho fotku.');
           }
         }
@@ -155,7 +156,7 @@ class ProductEditForm extends Form{
    * @param bool $erase = false
    * @return $this
    */
-  public function setDefaults($values, bool $erase = false):self {
+  public function setDefaults($values, bool $erase = false):static {
     if ($values instanceof Product){
       $values = [
         'productId'=>$values->productId,

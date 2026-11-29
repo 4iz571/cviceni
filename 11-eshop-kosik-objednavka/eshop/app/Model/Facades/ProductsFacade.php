@@ -4,6 +4,7 @@ namespace App\Model\Facades;
 
 use App\Model\Entities\Product;
 use App\Model\Repositories\ProductRepository;
+use LeanMapper\Exception\InvalidStateException;
 use Nette\Http\FileUpload;
 use Nette\Utils\Strings;
 
@@ -37,11 +38,11 @@ class ProductsFacade{
   /**
    * Metoda pro vyhledání produktů
    * @param array|null $params = null
-   * @param int $offset = null
-   * @param int $limit = null
+   * @param int|null $offset = null
+   * @param int|null $limit = null
    * @return Product[]
    */
-  public function findProducts(array $params=null,int $offset=null,int $limit=null):array {
+  public function findProducts(?array $params=null,?int $offset=null,?int $limit=null):array {
     return $this->productRepository->findAllBy($params,$offset,$limit);
   }
 
@@ -50,8 +51,12 @@ class ProductsFacade{
    * @param array|null $params
    * @return int
    */
-  public function findProductsCount(array $params=null):int {
-    return $this->productRepository->findCountBy($params);
+  public function findProductsCount(?array $params=null):int {
+    try {
+      return $this->productRepository->findCountBy($params);
+    } catch(InvalidStateException){
+      return 0;
+    }
   }
 
   /**
@@ -81,7 +86,7 @@ class ProductsFacade{
         $urlNumber++;
         $url=$baseUrl.$urlNumber;
       }
-    }catch (\Exception $e){
+    }catch (\Exception){
       //produkt nebyl nalezen => URL je použitelná
     }
     $product->url=$url;
@@ -99,7 +104,7 @@ class ProductsFacade{
    */
   public function saveProductPhoto(FileUpload $fileUpload, Product &$product):void {
     if ($fileUpload->isOk() && $fileUpload->isImage()){
-      $fileExtension=strtolower($fileUpload->getImageFileExtension());
+      $fileExtension=strtolower($fileUpload->getSuggestedExtension());
       $fileUpload->move(__DIR__.'/../../../www/img/products/'.$product->productId.'.'.$fileExtension);
       $product->photoExtension=$fileExtension;
       $this->saveProduct($product);

@@ -1,10 +1,11 @@
-<?php
+<?php /** @noinspection PhpUnused */
 
 namespace App\FrontModule\Presenters;
 
 use App\FrontModule\Components\ProductCartForm\ProductCartForm;
 use App\FrontModule\Components\ProductCartForm\ProductCartFormFactory;
 use App\Model\Facades\ProductsFacade;
+use Nette\Application\Attributes\Persistent;
 use Nette\Application\BadRequestException;
 use Nette\Application\UI\Multiplier;
 
@@ -17,7 +18,7 @@ class ProductPresenter extends BasePresenter{
   private ProductsFacade $productsFacade;
   private ProductCartFormFactory $productCartFormFactory;
 
-  /** @persistent */
+  #[Persistent]
   public string $category;
 
   /**
@@ -28,7 +29,7 @@ class ProductPresenter extends BasePresenter{
   public function renderShow(string $url):void {
     try{
       $product = $this->productsFacade->getProductByUrl($url);
-    }catch (\Exception $e){
+    }catch (\Exception){
       throw new BadRequestException('Produkt nebyl nalezen.');
     }
 
@@ -51,7 +52,7 @@ class ProductPresenter extends BasePresenter{
       $form->onSubmit[]=function(ProductCartForm $form){
         try{
           $product = $this->productsFacade->getProduct($form->values->productId);
-        }catch(\Exception $e){
+        }catch(\Exception){
           $this->flashMessage('Produkt nebyl nalezen.');
           $this->redirect('list');
         }

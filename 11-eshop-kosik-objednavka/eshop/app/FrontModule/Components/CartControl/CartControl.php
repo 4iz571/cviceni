@@ -24,9 +24,8 @@ class CartControl extends Control{
 
   /**
    * Akce renderující šablonu s odkazem pro zobrazení košíku
-   * @param array $params = []
    */
-  public function render($params=[]):void {
+  public function render():void {
     $template=$this->prepareTemplate('default');
     $template->cart=$this->cart;
     $template->render();
@@ -40,7 +39,6 @@ class CartControl extends Control{
 
   /**
    * Metoda pro přidání produktu do košíku
-   * @param Product $product
    */
   public function addToCart(Product $product, int $count=1):void {
     $cartItem=null;
@@ -75,13 +73,13 @@ class CartControl extends Control{
   }
 
 
-  public function handleRemove($cartItemId):void {
+  public function handleRemove($cartItemId):never {
     $this->cart->updateCartItems();
 
     $cartItem = $this->cartFacade->getCartItem($cartItemId);
     $this->cartFacade->deleteCartItem($cartItem);
 
-    $this->presenter->redirect('this');
+    $this->getPresenter()->redirect('this');
   }
 
 
@@ -101,6 +99,7 @@ class CartControl extends Control{
   /**
    * Metoda pro smazání ID košíku ze session
    * TODO tuto metodu by bylo vhodné zavolat např. při odhlášení uživatele
+   * @noinspection PhpUnused
    */
   public function unsetSessionCart():void {
     $this->cartSession->remove('cartId');
@@ -127,13 +126,14 @@ class CartControl extends Control{
           $cart=null;
         }
       }
-    }catch (\Exception $e){
+    }catch (\Exception){
       /*košík se nepovedlo najít*/
+      $cart=null;
     }
     #endregion zkusíme najít košík podle ID ze session
     #region vyřešíme vazbu košíku na uživatele, případně vytvoříme košík nový
     if ($this->user->isLoggedIn()){
-      if ($cart){
+      if (!empty($cart)){
         //přiřadíme do košíku načteného podle session vazbu na aktuálního uživatele
         if ($cart->userId != $this->user->id){
           $this->cartFacade->deleteCartByUser($this->user->id);
@@ -152,7 +152,7 @@ class CartControl extends Control{
           $this->deleteOldCarts();
         }
       }
-    }elseif(!$cart){
+    }elseif(empty($cart)){
       //košík jsme zatím nijak nezvládli najít, vytvoříme nový prázdný
       $cart=new Cart();
       $this->cartFacade->saveCart($cart);
@@ -172,7 +172,7 @@ class CartControl extends Control{
    * @return Template
    */
   private function prepareTemplate(string $templateName=''):Template{
-    $template=$this->template;
+    $template=$this->getTemplate();
     if (!empty($templateName)){
       $template->setFile(__DIR__.'/templates/'.$templateName.'.latte');
     }
