@@ -3,6 +3,7 @@
 namespace App\FrontModule\Components\CartControl;
 
 use App\Model\Entities\Cart;
+use App\Model\Entities\CartItem;
 use App\Model\Entities\Product;
 use App\Model\Facades\CartFacade;
 use Nette\Application\UI\Control;
@@ -23,21 +24,64 @@ class CartControl extends Control{
 
   /**
    * Akce renderující šablonu s odkazem pro zobrazení košíku
-   * @param array $params = []
    */
-  public function render($params=[]):void {
+  public function render():void {
     $template=$this->prepareTemplate('default');
+    $template->cart=$this->cart;
+    $template->render();
+  }
+
+  public function renderList():void {
+    $template=$this->prepareTemplate('list');
     $template->cart=$this->cart;
     $template->render();
   }
 
   /**
    * Metoda pro přidání produktu do košíku
-   * @param Product $product
    */
-  public function addToCart(Product $product):void {
-    //TODO implementovat
+  public function addToCart(Product $product, int $count=1):void {
+    $cartItem=null;
+
+    $this->cart->updateCartItems();
+
+    if ($this->cart->items){
+      foreach ($this->cart->items as $item){
+        if ($item->product->productId==$product->productId){
+          $cartItem=$item;
+          break;
+        }
+      }
+    }
+
+    if (!$cartItem){
+      $cartItem=new CartItem();
+      $cartItem->cart=$this->cart;
+      $cartItem->product=$product;
+    }
+
+    $cartItem->count+=$count;
+    if ($cartItem->count>0){
+      $this->cartFacade->saveCartItem($cartItem);
+    }else{
+      $this->cartFacade->deleteCartItem($cartItem);
+    }
+
+
+    $this->cartFacade->saveCart($this->cart);
+    $this->cart->updateCartItems();
   }
+
+
+  public function handleRemove($cartItemId):never {
+    $this->cart->updateCartItems();
+
+    $cartItem = $this->cartFacade->getCartItem($cartItemId);
+    $this->cartFacade->deleteCartItem($cartItem);
+
+    $this->getPresenter()->redirect('this');
+  }
+
 
   /**
    * UserLoginControl constructor.
@@ -55,6 +99,7 @@ class CartControl extends Control{
   /**
    * Metoda pro smazání ID košíku ze session
    * TODO tuto metodu by bylo vhodné zavolat např. při odhlášení uživatele
+   * @noinspection PhpUnused
    */
   public function unsetSessionCart():void {
     $this->cartSession->remove('cartId');
@@ -81,13 +126,14 @@ class CartControl extends Control{
           $cart=null;
         }
       }
-    }catch (\Exception $e){
+    }catch (\Exception){
       /*košík se nepovedlo najít*/
+      $cart=null;
     }
     #endregion zkusíme najít košík podle ID ze session
     #region vyřešíme vazbu košíku na uživatele, případně vytvoříme košík nový
     if ($this->user->isLoggedIn()){
-      if ($cart){
+      if (!empty($cart)){
         //přiřadíme do košíku načteného podle session vazbu na aktuálního uživatele
         if ($cart->userId != $this->user->id){
           $this->cartFacade->deleteCartByUser($this->user->id);
@@ -106,7 +152,7 @@ class CartControl extends Control{
           $this->deleteOldCarts();
         }
       }
-    }elseif(!$cart){
+    }elseif(empty($cart)){
       //košík jsme zatím nijak nezvládli najít, vytvoříme nový prázdný
       $cart=new Cart();
       $this->cartFacade->saveCart($cart);
@@ -126,7 +172,7 @@ class CartControl extends Control{
    * @return Template
    */
   private function prepareTemplate(string $templateName=''):Template{
-    $template=$this->template;
+    $template=$this->getTemplate();
     if (!empty($templateName)){
       $template->setFile(__DIR__.'/templates/'.$templateName.'.latte');
     }
