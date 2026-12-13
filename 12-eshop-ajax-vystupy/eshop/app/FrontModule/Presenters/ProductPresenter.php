@@ -67,6 +67,7 @@ class ProductPresenter extends BasePresenter{
         if ($this->isAjax()){
           $this->redrawControl('flashes');
           $this->redrawControl('product-'.$product->productId);
+          $this->redrawControl('products');
           $this->redrawControl('cart');
         }else{
           $this->redirect('this');
