@@ -1,10 +1,11 @@
-<?php
+<?php /** @noinspection PhpUnused */
 
 namespace App\AdminModule\Presenters;
 
 use App\AdminModule\Components\ProductEditForm\ProductEditForm;
 use App\AdminModule\Components\ProductEditForm\ProductEditFormFactory;
 use App\Model\Facades\ProductsFacade;
+use Nette\Application\AbortException;
 
 /**
  * Class ProductPresenter
@@ -24,12 +25,12 @@ class ProductPresenter extends BasePresenter{
   /**
    * Akce pro úpravu jednoho produktu
    * @param int $id
-   * @throws \Nette\Application\AbortException
+   * @throws AbortException
    */
   public function renderEdit(int $id):void {
     try{
       $product=$this->productsFacade->getProduct($id);
-    }catch (\Exception $e){
+    }catch (\Exception){
       $this->flashMessage('Požadovaný produkt nebyl nalezen.', 'error');
       $this->redirect('default');
     }

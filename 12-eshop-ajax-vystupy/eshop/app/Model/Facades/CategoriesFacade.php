@@ -4,6 +4,7 @@ namespace App\Model\Facades;
 
 use App\Model\Entities\Category;
 use App\Model\Repositories\CategoryRepository;
+use LeanMapper\Exception\InvalidStateException;
 
 /**
  * Class CategoriesFacade - fasáda pro využívání kategorií z presenterů
@@ -28,9 +29,6 @@ class CategoriesFacade{
 
   /**
    * Metoda pro vyhledání kategorií
-   * @param array|null $params = null
-   * @param int $offset = null
-   * @param int $limit = null
    * @return Category[]
    */
   public function findCategories(?array $params=null,?int $offset=null,?int $limit=null):array {
@@ -41,6 +39,7 @@ class CategoriesFacade{
    * Metoda pro zjištění počtu kategorií
    * @param array|null $params
    * @return int
+   * @throws InvalidStateException
    */
   public function findCategoriesCount(?array $params=null):int {
     return $this->categoryRepository->findCountBy($params);
@@ -63,7 +62,7 @@ class CategoriesFacade{
   public function deleteCategory(Category $category):bool {
     try{
       return (bool)$this->categoryRepository->delete($category);
-    }catch (\Exception $e){
+    }catch (\Exception){
       return false;
     }
   }

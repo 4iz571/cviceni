@@ -1,11 +1,11 @@
-<?php
+<?php /** @noinspection PhpUnused */
 
 namespace App\FrontModule\Presenters;
 
-use App\FrontModule\Components\CartControl\CartControl;
 use App\FrontModule\Components\ProductCartForm\ProductCartForm;
 use App\FrontModule\Components\ProductCartForm\ProductCartFormFactory;
 use App\Model\Facades\ProductsFacade;
+use Nette\Application\Attributes\Persistent;
 use Nette\Application\BadRequestException;
 use Nette\Application\UI\Multiplier;
 
@@ -18,7 +18,7 @@ class ProductPresenter extends BasePresenter{
   private ProductsFacade $productsFacade;
   private ProductCartFormFactory $productCartFormFactory;
 
-  /** @persistent */
+  #[Persistent]
   public string $category;
 
   /**
@@ -29,7 +29,7 @@ class ProductPresenter extends BasePresenter{
   public function renderShow(string $url):void {
     try{
       $product = $this->productsFacade->getProductByUrl($url);
-    }catch (\Exception $e){
+    }catch (\Exception){
       throw new BadRequestException('Produkt nebyl nalezen.');
     }
 
@@ -44,39 +44,38 @@ class ProductPresenter extends BasePresenter{
     $this->template->products = $this->productsFacade->findProducts(['order'=>'title']);
   }
 
-  protected function createComponentProductCartForm():Multiplier {
+  public function createComponentProductCartForm():Multiplier {
     return new Multiplier(function($productId){
+      //vytvoříme formulář
       $form = $this->productCartFormFactory->create();
       $form->setDefaults(['productId'=>$productId]);
-      $form->onSubmit[]=function(ProductCartForm $form){
+      $form->onSubmit[] = function(ProductCartForm $form) {
+        //najdeme produkt a přidáme ho do košíku
         try{
-          $product = $this->productsFacade->getProduct($form->values->productId);
-          //kontrola zakoupitelnosti
-        }catch (\Exception $e){
-          $this->flashMessage('Produkt nejde přidat do košíku','error');
-          if ($this->isAjax()){
-            $this->redrawControl('flashes');
-          }else{
-            $this->redirect('this');
-          }
-        }
-        //přidání do košíku
-        /** @var CartControl $cart */
-        $cart = $this->getComponent('cart');
-        $cart->addToCart($product, (int)$form->values->count);
-
-        $this->flashMessage('Produkt přidán do košíku: '.$product->title);
-        if ($this->isAjax()){
-          $this->redrawControl('flashes');
-          $this->redrawControl('cart');
-        }else{
+          $product = $this->productsFacade->getProduct((int)$form->values->productId);
+        }catch (\Exception){
+          $this->flashMessage('Produkt nenalezen.','error');
           $this->redirect('this');
         }
+
+        //přidání do košíku
+        $cart = $this->getComponent('cart');
+        $cart->addToCart($product, $form->values->count);
+
+        $this->flashMessage('Produkt přidán do košíku');
+        $this->redirect('this');
       };
 
       return $form;
     });
   }
+
+
+
+
+
+
+
 
   #region injections
   public function injectProductsFacade(ProductsFacade $productsFacade):void {

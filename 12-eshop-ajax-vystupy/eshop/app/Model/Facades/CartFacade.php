@@ -10,8 +10,9 @@ use App\Model\Repositories\CartRepository;
 use Dibi\DateTime;
 
 class CartFacade{
-  private CartRepository $cartRepository;
-  private CartItemRepository $cartItemRepository;
+
+  public function __construct(private readonly CartRepository $cartRepository, private readonly CartItemRepository $cartItemRepository) {
+  }
 
   /**
    * Metoda vracející košík podle cartId
@@ -40,7 +41,7 @@ class CartFacade{
    * Metoda pro smazání košíku konkrétního uživatele
    * @param User|int $user
    */
-  public function deleteCartByUser($user):void {
+  public function deleteCartByUser(User|int $user):void {
     try{
       $this->cartRepository->delete($this->getCartByUser($user));
     }catch (\Exception $e){}
@@ -52,15 +53,7 @@ class CartFacade{
   public function deleteOldCarts():void {
     try{
       $this->cartRepository->deleteOldCarts();
-    }catch (\Exception $e){}
-  }
-
-  /**
-   * Metoda pro uložení položky v košíku
-   * @param CartItem $cartItem
-   */
-  public function saveCartItem(CartItem $cartItem):void {
-    $this->cartItemRepository->persist($cartItem);
+    }catch (\Exception){}
   }
 
   /**
@@ -73,12 +66,18 @@ class CartFacade{
   }
 
   /**
-   * CartFacade constructor.
-   * @param CartRepository $cartRepository
-   * @param CartItemRepository $cartItemRepository
+   * Metoda pro uložení položky v košíku
+   * @param CartItem $cartItem
    */
-  public function __construct(CartRepository $cartRepository, CartItemRepository $cartItemRepository){
-    $this->cartRepository=$cartRepository;
-    $this->cartItemRepository=$cartItemRepository;
+  public function saveCartItem(CartItem $cartItem):void {
+    $this->cartItemRepository->persist($cartItem);
+  }
+
+  public function getCartItem(int $cartItemId):CartItem {
+    return $this->cartItemRepository->find($cartItemId);
+  }
+
+  public function deleteCartItem(CartItem|int $cartItem):void {
+    $this->cartItemRepository->delete($cartItem);
   }
 }

@@ -38,7 +38,7 @@ class CategoryEditForm extends Form{
    * @param Nette\ComponentModel\IContainer|null $parent
    * @param string|null $name
    */
-  public function __construct(CategoriesFacade $categoriesFacade, Nette\ComponentModel\IContainer $parent = null, string $name = null){
+  public function __construct(CategoriesFacade $categoriesFacade, ?Nette\ComponentModel\IContainer $parent = null, ?string $name = null){
     parent::__construct($parent, $name);
     $this->setRenderer(new Bs4FormRenderer(FormLayout::VERTICAL));
     $this->categoriesFacade=$categoriesFacade;
@@ -57,7 +57,7 @@ class CategoryEditForm extends Form{
         if (!empty($values['categoryId'])){
           try{
             $category=$this->categoriesFacade->getCategory($values['categoryId']);
-          }catch (\Exception $e){
+          }catch (\Exception){
             $this->onFailed('Požadovaná kategorie nebyla nalezena.');
             return;
           }
@@ -66,7 +66,8 @@ class CategoryEditForm extends Form{
         }
         $category->assign($values,['title','description']);
         $this->categoriesFacade->saveCategory($category);
-        $this->setValues(['categoryId'=>$category->categoryId]);
+      /** @noinspection PhpInternalEntityUsedInspection */
+      $this->setValues(['categoryId'=>$category->categoryId]);
         $this->onFinished('Kategorie byla uložena.');
       };
     $this->addSubmit('storno','zrušit')
@@ -82,7 +83,7 @@ class CategoryEditForm extends Form{
    * @param bool $erase = false
    * @return $this
    */
-  public function setDefaults($values, bool $erase = false):self {
+  public function setDefaults($values, bool $erase = false):static {
     if ($values instanceof Category){
       $values = [
         'categoryId'=>$values->categoryId,

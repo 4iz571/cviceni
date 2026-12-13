@@ -41,33 +41,17 @@ class CartControl extends Control{
     $template->render();
   }
 
-  public function handleRemove($cartItemId){
-    $this->cart->updateCartItems();
-    try{
-      $this->cartFacade->deleteCartItem($this->cartFacade->getCartItem($cartItemId));
-    }catch (\Exception $e){
-      //chybu odstranění ignorujeme (položka už tam pravděpodobně není)
-    }
-
-    if ($this->presenter->isAjax()){
-      $this->presenter->redrawControl('content');
-      $this->presenter->redrawControl('cart');
-      $this->redrawControl();
-    }else{
-      $this->redirect('this');
-    }
-  }
-
   /**
    * Metoda pro přidání produktu do košíku
-   * @param Product $product
    */
-  public function addToCart(Product $product, int $count){
+  public function addToCart(Product $product, int $count=1):void {
     $cartItem=null;
 
-    if (!empty($this->cart->items)){
+    $this->cart->updateCartItems();
+
+    if ($this->cart->items){
       foreach ($this->cart->items as $item){
-        if ($item->product->productId == $product->productId){
+        if ($item->product->productId==$product->productId){
           $cartItem=$item;
           break;
         }
@@ -75,18 +59,40 @@ class CartControl extends Control{
     }
 
     if (!$cartItem){
-      $cartItem = new CartItem();
+      $cartItem=new CartItem();
       $cartItem->cart=$this->cart;
-      $cartItem->product = $product;
+      $cartItem->product=$product;
     }
 
-    $cartItem->count += $count;
+    $cartItem->count+=$count;
+    if ($cartItem->count>0){
+      $this->cartFacade->saveCartItem($cartItem);
+    }else{
+      $this->cartFacade->deleteCartItem($cartItem);
+    }
 
-    $this->cartFacade->saveCartItem($cartItem);
+
     $this->cartFacade->saveCart($this->cart);
     $this->cart->updateCartItems();
 
     $this->redrawControl();
+  }
+
+  public function handleRemove($cartItemId):void{
+    $this->cart->updateCartItems();
+    try{
+      $this->cartFacade->deleteCartItem($this->cartFacade->getCartItem($cartItemId));
+    }catch (\Exception){
+      //chybu odstranění ignorujeme (položka už tam pravděpodobně není)
+    }
+
+    if ($this->presenter->isAjax()){
+      $this->getPresenter()->redrawControl('content');
+      $this->getPresenter()->redrawControl('cart');
+      $this->redrawControl();
+    }else{
+      $this->getPresenter()->redirect('this');
+    }
   }
 
   /**
@@ -105,6 +111,7 @@ class CartControl extends Control{
   /**
    * Metoda pro smazání ID košíku ze session
    * TODO tuto metodu by bylo vhodné zavolat např. při odhlášení uživatele
+   * @noinspection PhpUnused
    */
   public function unsetSessionCart():void {
     $this->cartSession->remove('cartId');
@@ -131,13 +138,14 @@ class CartControl extends Control{
           $cart=null;
         }
       }
-    }catch (\Exception $e){
+    }catch (\Exception){
       /*košík se nepovedlo najít*/
+      $cart=null;
     }
     #endregion zkusíme najít košík podle ID ze session
     #region vyřešíme vazbu košíku na uživatele, případně vytvoříme košík nový
     if ($this->user->isLoggedIn()){
-      if ($cart){
+      if (!empty($cart)){
         //přiřadíme do košíku načteného podle session vazbu na aktuálního uživatele
         if ($cart->userId != $this->user->id){
           $this->cartFacade->deleteCartByUser($this->user->id);
@@ -147,25 +155,25 @@ class CartControl extends Control{
       }else{
         //zkusíme najít košík podle ID uživatele - pokud ho nenajdeme, vytvoříme nový
         try{
-          $cart=$this->cartFacade->getCartByUser($this->user->id);
-        }catch (\Exception $e){
-          /*košík nebyl pro daného uživatele nalezen*/
+          $cart=$this->cartFacade->getCartByUser($this->user->getId());
+        }catch(\Exception){
+          //pokud košík pro daného uživatele neexistuje, založíme nový
           $cart=new Cart();
           $cart->userId=$this->user->id;
           $this->cartFacade->saveCart($cart);
           $this->deleteOldCarts();
         }
       }
-    }elseif(!$cart){
+    }elseif(empty($cart)){
       //košík jsme zatím nijak nezvládli najít, vytvoříme nový prázdný
       $cart=new Cart();
       $this->cartFacade->saveCart($cart);
-      $this->deleteOldCarts();
     }
     #endregion vyřešíme vazbu košíku na uživatele, případně vytvoříme košík nový
 
     //aktualizujeme ID košíku v session
     $this->cartSession->set('cartId',$cart->cartId);
+    $this->cartFacade->deleteOldCarts();
 
     return $cart;
   }
@@ -176,7 +184,7 @@ class CartControl extends Control{
    * @return Template
    */
   private function prepareTemplate(string $templateName=''):Template{
-    $template=$this->template;
+    $template=$this->getTemplate();
     if (!empty($templateName)){
       $template->setFile(__DIR__.'/templates/'.$templateName.'.latte');
     }

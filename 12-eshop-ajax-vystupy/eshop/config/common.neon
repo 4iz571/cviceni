@@ -21,7 +21,7 @@ services:
 	- LeanMapper\DefaultEntityFactory
 
 	- App\Model\Authenticator\Authenticator
-	- App\Model\Authorization\Authorizator
+	- App\Model\Authorizator\Authorizator
 
 	- App\Model\Api\Facebook\FacebookApi(%facebook.appId%, %facebook.secret%)
 
@@ -42,6 +42,7 @@ services:
 	- App\Model\Facades\CategoriesFacade
 	- App\Model\Facades\ProductsFacade
 	- App\Model\Facades\UsersFacade
+	- App\Model\Facades\CartFacade
 
 	- App\Model\Repositories\CategoryRepository
 	- App\Model\Repositories\ForgottenPasswordRepository
@@ -50,3 +51,5 @@ services:
 	- App\Model\Repositories\ResourceRepository
 	- App\Model\Repositories\RoleRepository
 	- App\Model\Repositories\UserRepository
+	- App\Model\Repositories\CartRepository
+	- App\Model\Repositories\CartItemRepository

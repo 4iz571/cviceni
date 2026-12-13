@@ -1,10 +1,11 @@
-<?php
+<?php /** @noinspection PhpUnused */
 
 namespace App\AdminModule\Presenters;
 
 use App\AdminModule\Components\CategoryEditForm\CategoryEditForm;
 use App\AdminModule\Components\CategoryEditForm\CategoryEditFormFactory;
 use App\Model\Facades\CategoriesFacade;
+use Nette\Application\AbortException;
 
 /**
  * Class CategoryPresenter
@@ -24,12 +25,12 @@ class CategoryPresenter extends BasePresenter{
   /**
    * Akce pro úpravu jedné kategorie
    * @param int $id
-   * @throws \Nette\Application\AbortException
+   * @throws AbortException
    */
   public function renderEdit(int $id):void {
     try{
       $category=$this->categoriesFacade->getCategory($id);
-    }catch (\Exception $e){
+    }catch (\Exception){
       $this->flashMessage('Požadovaná kategorie nebyla nalezena.', 'error');
       $this->redirect('default');
     }
@@ -41,12 +42,12 @@ class CategoryPresenter extends BasePresenter{
   /**
    * Akce pro smazání kategorie
    * @param int $id
-   * @throws \Nette\Application\AbortException
+   * @throws AbortException
    */
   public function actionDelete(int $id):void {
     try{
       $category=$this->categoriesFacade->getCategory($id);
-    }catch (\Exception $e){
+    }catch (\Exception){
       $this->flashMessage('Požadovaná kategorie nebyla nalezena.', 'error');
       $this->redirect('default');
     }

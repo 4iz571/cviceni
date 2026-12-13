@@ -1,3 +1,4 @@
+{default bool $facebookEnabled = false}
 {block content}
 
 <h1 n:block="title">Přihlášení uživatele</h1>
@@ -6,3 +7,9 @@
 
 <a href="{plink forgottenPassword}">Zapomněl(a) jsem heslo</a><br />
 <a href="{plink register}">Registrovat se</a>
+
+{if $facebookEnabled}
+  <div class="my-2 pt-2 border-top border-1">
+    <a href="{plink facebookLogin}" class="btn btn-primary">Přihlásit se pomocí Facebooku</a>
+  </div>
+{/if}

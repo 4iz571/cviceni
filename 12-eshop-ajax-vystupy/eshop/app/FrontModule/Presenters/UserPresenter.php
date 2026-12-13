@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpUnused */
 
 namespace App\FrontModule\Presenters;
 
@@ -12,7 +12,9 @@ use App\FrontModule\Components\UserRegistrationForm\UserRegistrationForm;
 use App\FrontModule\Components\UserRegistrationForm\UserRegistrationFormFactory;
 use App\Model\Api\Facebook\FacebookApi;
 use App\Model\Facades\UsersFacade;
+use Facebook\Exceptions\FacebookSDKException;
 use Nette;
+use Nette\Application\Attributes\Persistent;
 use Nette\Application\BadRequestException;
 
 /**
@@ -22,7 +24,7 @@ use Nette\Application\BadRequestException;
  */
 class UserPresenter extends BasePresenter{
 
-  /** @persistent */
+  #[Persistent]
   public string $backlink = '';
 
   private UsersFacade $usersFacade;
@@ -36,11 +38,15 @@ class UserPresenter extends BasePresenter{
    * Akce pro odhlášení uživatele
    * @throws Nette\Application\AbortException
    */
-  public function actionLogout():void {
+  public function actionLogout():never {
     if ($this->user->isLoggedIn()){
       $this->user->logout();
     }
     $this->redirect('Homepage:default');
+  }
+
+  public function renderLogin():void {
+    $this->template->facebookEnabled=$this->facebookApi->isConfigured();
   }
 
   /**
@@ -70,25 +76,22 @@ class UserPresenter extends BasePresenter{
    * @param bool $callback
    * @throws Nette\Application\AbortException
    * @throws Nette\Application\UI\InvalidLinkException
-   * @throws \InvalidArgumentException
+   * @throws \InvalidArgumentException|FacebookSDKException
    */
   public function actionFacebookLogin(bool $callback=false):void {
-    //nastavíme URL pro zpětné přesměrování z Facebooku
-    $this->facebookApi->redirectUri=$this->link('//User:facebookLogin',['callback'=>true]);
-
     //vyhodnotíme, zda jde o návrat z FB, nebo teprve o přesměrování na přihlášení
     if ($callback){
       #region návrat z Facebooku
       try{
-        $facebookUser = $this->facebookApi->getFacebookUser($this->getHttpRequest()->getQuery('code'), $this->getHttpRequest()->getQuery('state')); //v proměnné $facebookUser máme facebookId, email a jméno uživatele => jdeme jej přihlásit
+        $facebookUser = $this->facebookApi->getFacebookUser();
 
         //necháme si vytvořit identitu uživatele
-        $userUdentity = $this->usersFacade->getFacebookUserIdentity($facebookUser);
+        $userIdentity = $this->usersFacade->getFacebookUserIdentity($facebookUser);
 
         //přihlásíme uživatele
-        $this->user->login($userUdentity);
+        $this->user->login($userIdentity);
 
-      }catch (\Exception $e){
+      }catch (\Exception){
         $this->flashMessage('Přihlášení pomocí Facebooku se nezdařilo.','error');
         $this->redirect('Homepage:default');
       }
@@ -98,7 +101,7 @@ class UserPresenter extends BasePresenter{
       #endregion návrat z Facebooku
     }else{
       #region přesměrování na přihlášení pomocí Facebooku
-      $facebookLoginLink = $this->facebookApi->getLoginUrl();
+      $facebookLoginLink = $this->facebookApi->getLoginUrl($this->link('//User:facebookLogin',['callback'=>true, 'backlink'=>'']));
       $this->redirectUrl($facebookLoginLink);
       #endregion přesměrování na přihlášení pomocí Facebooku
     }
@@ -116,7 +119,7 @@ class UserPresenter extends BasePresenter{
       #region odkaz na obnovu hesla byl platný
       try{
         $userEntity=$this->usersFacade->getUser($user);
-      }catch (\Exception $e){
+      }catch (\Exception){
         throw new BadRequestException('Požadovaný uživatel neexistuje.','error');
       }
 
@@ -143,7 +146,7 @@ class UserPresenter extends BasePresenter{
         $this->user->login($values['email'],$values['password']);
         //po přihlášení uživatele smažeme jeho kódy na obnovu hesla
         $this->usersFacade->deleteForgottenPasswordsByUser((int)$this->user->id);
-      }catch (\Exception $e){
+      }catch (\Exception){
         $this->flashMessage('Neplatná kombinace e-mailu a hesla!','error');
         $this->redirect('login');
       }
@@ -170,7 +173,7 @@ class UserPresenter extends BasePresenter{
         //po registraci uživatele rovnou i přihlásíme
         $this->user->login($values['email'],$values['password']);
         $this->flashMessage('Vítejte v našem eshopu :)');
-      }catch (\Exception $e){
+      }catch (\Exception){
         $this->flashMessage('Při registraci se vyskytla chyba','error');
       }
       $this->redirect('Homepage:default');

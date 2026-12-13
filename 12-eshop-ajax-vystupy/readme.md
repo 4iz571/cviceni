@@ -214,11 +214,10 @@ abstract class BasePresenter extends \Nette\Application\UI\Presenter{
 - v Nette najdeme podporu pro řešení ajaxového chování aplikace prostřednictvím překreslování pouze vybraných částí šablon
     - při prvním požadavku na danou stránku se přenese celá šablona
     - při dalších dílčích změnách se přenášejí jen vybrané části, které označujeme jako "snippety" 
-- samotné překreslení části stránky musí vyřešit javascript, starý jednoduchý skript už ale není podporován - v současné době se používají [knihovna Naja](https://naja.js.org/) nebo [Nittro framework](https://www.nittro.org/)
-    - budeme využívat knihovnu Naja, která se specializuje jen na ajaxová volání a je jednodušší 
+- samotné překreslení části stránky musí vyřešit javascript, starý jednoduchý skript už ale není podporován - v současné době se často používá [knihovna Naja](https://naja.js.org/)
 
 :blue_book:
-- [AJAX & snipety na webu Nette](https://doc.nette.org/cs/3.1/ajax)
+- [AJAX & snipety na webu Nette](https://doc.nette.org/cs/application/ajax)
 - [Knihovna Naja](https://naja.js.org/)
 
 ### Snippety a jejich invalidace
