@@ -3,8 +3,10 @@
 
 <h1 n:block="title">{$product->title}</h1>
 
-<p>
-    {$product->description}
-</p>
+{snippet "product-$product->productId"}
+  <p>
+      {$product->description}
+  </p>
 
-{control "productCartForm-$product->productId"}
+  {control "productCartForm-$product->productId"}
+{/snippet}

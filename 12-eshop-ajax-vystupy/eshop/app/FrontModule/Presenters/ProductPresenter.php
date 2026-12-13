@@ -61,9 +61,16 @@ class ProductPresenter extends BasePresenter{
         //přidání do košíku
         $cart = $this->getComponent('cart');
         $cart->addToCart($product, $form->values->count);
+        $form->setValues(['count'=>1]);
 
         $this->flashMessage('Produkt přidán do košíku');
-        $this->redirect('this');
+        if ($this->isAjax()){
+          $this->redrawControl('flashes');
+          $this->redrawControl('product-'.$product->productId);
+          $this->redrawControl('cart');
+        }else{
+          $this->redirect('this');
+        }
       };
 
       return $form;

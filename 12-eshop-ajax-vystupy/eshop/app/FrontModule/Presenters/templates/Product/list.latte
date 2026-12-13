@@ -5,9 +5,9 @@
 
 <section class="row" n:if="!empty($products)">
     {foreach $products as $product}
-        <div class="col-md-6 col-lg-4 my-2 card">
+        <div class="col-md-6 col-lg-4 my-2 card" n:snippet="product-{$product->productId}">
             <a href="{plink Product:show url=>$product->url}" class="h4">{$product->title}</a>
-            {control productCartForm-$product->productId}
+            {control "productCartForm-$product->productId"}
         </div>
     {/foreach}
 </section>

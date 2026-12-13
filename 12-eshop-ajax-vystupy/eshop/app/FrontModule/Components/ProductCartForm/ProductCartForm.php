@@ -43,7 +43,8 @@ class ProductCartForm extends Form{
     $this->setHtmlAttribute('class', 'ajax'); //třída ajax zařídí, že se Naja pokusí odchytit využití tohoto formuláře
     $this->addHidden('productId');
     $this->addInteger('count','Počet kusů')
-      ->addRule(Form::Range,'Chybný počet kusů.',[1,100]);
+      ->addRule(Form::Range,'Chybný počet kusů.',[1,100])
+      ->setDefaultValue(1);
 
     $this->addSubmit('ok','přidat do košíku');
   }

@@ -24,9 +24,8 @@ class CartControl extends Control{
 
   /**
    * Akce renderující šablonu s odkazem pro zobrazení košíku
-   * @param array $params = []
    */
-  public function render($params=[]):void {
+  public function render():void {
     $template=$this->prepareTemplate('default');
     $template->cart=$this->cart;
     $template->render();
@@ -86,7 +85,7 @@ class CartControl extends Control{
       //chybu odstranění ignorujeme (položka už tam pravděpodobně není)
     }
 
-    if ($this->presenter->isAjax()){
+    if ($this->getPresenter()->isAjax()){
       $this->getPresenter()->redrawControl('content');
       $this->getPresenter()->redrawControl('cart');
       $this->redrawControl();
